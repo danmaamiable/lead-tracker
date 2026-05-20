@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bev Co">
+<meta name="theme-color" content="#2EA2DC">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232EA2DC'/%3E%3Ctext x='90' y='118' font-family='-apple-system' font-size='80' font-weight='700' fill='white' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+<title>Bev Co Lead Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #2EA2DC;
+  --blue-dark: #1d8bc1;
+  --blue-light: #e6f4fb;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --border: #e6e6e6;
+  --border-light: #f0f0f0;
+  --text: #1a1a1a;
+  --text-muted: #6b7280;
+  --text-light: #9ca3af;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.08), 0 4px 10px rgba(0,0,0,0.04);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; overscroll-behavior-y: contain; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; font-size: inherit; padding: 0; }
+input, textarea, select { font-family: inherit; font-size: 16px; color: var(--text); }
+input:focus, textarea:focus, select:focus { outline: none; }
+
+#app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 760px; margin: 0 auto; width: 100%; background: var(--surface); box-shadow: var(--shadow-lg); }
+
+.app-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 12px; border-bottom: 1px solid var(--border-light); background: var(--surface); flex-shrink: 0; padding-top: max(14px, env(safe-area-inset-top)); }
+.app-title { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+.app-title .dot { color: var(--blue); }
+.sync-indicator { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
+.sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-light); }
+.sync-dot.ok { background: var(--green); }
+.sync-dot.err { background: var(--red); }
+.sync-dot.busy { background: var(--amber); animation: pulse 1s infinite; }
+.icon-btn { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); transition: background 0.15s; }
+.icon-btn:active { background: var(--border-light); }
+.icon-btn.primary { background: var(--blue); color: white; }
+.icon-btn.primary:active { background: var(--blue-dark); }
+
+.main { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 90px; }
+
+.tab-bar { display: flex; justify-content: space-around; background: var(--surface); border-top: 1px solid var(--border-light); padding: 8px 8px max(8px, env(safe-area-inset-bottom)); position: fixed; bottom: 0; left: 0; right: 0; max-width: 760px; margin: 0 auto; z-index: 10; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; color: var(--text-light); font-size: 11px; font-weight: 500; border-radius: 10px; }
+.tab svg { width: 22px; height: 22px; }
+.tab.active { color: var(--blue); }
+
+.list-header { padding: 16px 20px 12px; display: flex; align-items: baseline; justify-content: space-between; }
+.list-header h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.list-header .count { font-size: 13px; color: var(--text-muted); }
+
+.search-bar { padding: 0 16px 12px; }
+.search-input { width: 100%; padding: 11px 14px 11px 40px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 14px center; }
+
+.filter-chips { display: flex; gap: 8px; padding: 0 16px 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.filter-chips::-webkit-scrollbar { display: none; }
+.chip { padding: 6px 12px; border-radius: 100px; background: var(--bg); border: 1px solid var(--border); font-size: 13px; font-weight: 500; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+.chip.active { background: var(--text); color: white; border-color: var(--text); }
+
+.leads-list { padding: 0 16px 24px; display: flex; flex-direction: column; gap: 10px; }
+
+.lead-card { background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; transition: transform 0.1s, box-shadow 0.15s; }
+.lead-card:active { transform: scale(0.99); box-shadow: var(--shadow); }
+.lead-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lead-name { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; line-height: 1.3; }
+.lead-address { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+.lead-meta { font-size: 12px; color: var(--text-light); display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
+.lead-meta .sep { width: 3px; height: 3px; background: var(--text-light); border-radius: 50%; flex-shrink: 0; }
+
+.badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 100px; white-space: nowrap; letter-spacing: 0.01em; flex-shrink: 0; }
+.badge-stage-lead_generated { background: #f3f4f6; color: #4b5563; }
+.badge-stage-contacted { background: #dbeafe; color: #1e40af; }
+.badge-stage-tasting_scheduled { background: #ede9fe; color: #6d28d9; }
+.badge-stage-tasting_done { background: #fae8ff; color: #86198f; }
+.badge-stage-verbal_agreement { background: #fef3c7; color: #92400e; }
+.badge-stage-active_account { background: #d1fae5; color: #065f46; }
+.badge-stage-lost { background: #fee2e2; color: #991b1b; }
+.badge-amiable { background: var(--blue-light); color: var(--blue-dark); }
+
+.empty-state { padding: 60px 32px; text-align: center; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.empty-state h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--text); }
+.empty-state p { margin: 0; font-size: 14px; max-width: 320px; line-height: 1.5; }
+
+.fab { position: fixed; bottom: 84px; right: 20px; width: 56px; height: 56px; border-radius: 50%; background: var(--blue); color: white; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(46, 162, 220, 0.4); z-index: 5; }
+.fab:active { transform: scale(0.95); background: var(--blue-dark); }
+.fab svg { width: 26px; height: 26px; }
+@media (min-width: 760px) { .fab { right: calc(50vw - 360px); } }
+
+.detail-header { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border-light); background: var(--surface); position: sticky; top: 0; z-index: 4; }
+.back-btn { display: flex; align-items: center; gap: 4px; color: var(--blue); font-weight: 500; font-size: 15px; padding: 8px 4px; }
+.back-btn svg { width: 20px; height: 20px; }
+.detail-header-actions { margin-left: auto; display: flex; gap: 6px; }
+
+.detail-body { padding: 8px 16px 24px; }
+
+.form-section { background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+.form-section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-light); margin: 0 0 12px; }
+
+.field { margin-bottom: 12px; }
+.field:last-child { margin-bottom: 0; }
+.field label { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 4px; }
+.field input[type="text"], .field input[type="tel"], .field input[type="email"], .field input[type="number"], .field input[type="date"], .field input[type="password"], .field input[type="url"], .field select, .field textarea {
+  width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg);
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--blue); background: var(--surface); }
+.field textarea { resize: vertical; min-height: 80px; font-family: inherit; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.quick-actions { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.quick-action-btn { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: var(--blue-light); color: var(--blue-dark); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; }
+.quick-action-btn:active { background: #d4ecf7; }
+.quick-action-btn svg { width: 16px; height: 16px; }
+
+.autocomplete-wrap { position: relative; }
+.autocomplete-list { position: absolute; top: 100%; left: 0; right: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-top: 4px; box-shadow: var(--shadow-lg); z-index: 100; max-height: 280px; overflow-y: auto; }
+.autocomplete-item { padding: 10px 12px; cursor: pointer; border-bottom: 1px solid var(--border-light); }
+.autocomplete-item:last-child { border-bottom: none; }
+.autocomplete-item:active { background: var(--blue-light); }
+.autocomplete-main { font-size: 14px; font-weight: 500; color: var(--text); }
+.autocomplete-secondary { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.checklist-section { background: linear-gradient(180deg, #f7fbfe 0%, var(--surface) 100%); border-color: #cfe6f5; }
+.checklist { display: flex; flex-direction: column; gap: 2px; }
+.checklist-item { display: flex; align-items: center; gap: 10px; padding: 8px 4px; cursor: pointer; user-select: none; }
+.checkbox { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.checklist-item.checked .checkbox { background: var(--blue); border-color: var(--blue); }
+.checkbox svg { width: 14px; height: 14px; color: white; opacity: 0; }
+.checklist-item.checked .checkbox svg { opacity: 1; }
+.checklist-item span { font-size: 14px; color: var(--text); }
+
+.contact-block { background: var(--bg); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 10px; border: 1px solid var(--border-light); }
+.contact-block-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.contact-block-title { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.remove-btn { color: var(--red); font-size: 12px; font-weight: 500; }
+.add-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 10px; background: transparent; border: 1px dashed var(--border); border-radius: var(--radius-sm); color: var(--blue); font-size: 13px; font-weight: 500; }
+.add-btn:active { background: var(--blue-light); }
+
+.dictate-inline { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 100px; background: var(--blue-light); color: var(--blue-dark); font-size: 12px; font-weight: 600; flex-shrink: 0; }
+.dictate-inline svg { width: 14px; height: 14px; }
+.dictate-inline.recording { background: var(--red); color: white; animation: pulse 1.2s infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.05); opacity: 0.85; } }
+
+.row-sb { display: flex; align-items: center; justify-content: space-between; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+.toggle { width: 44px; height: 26px; border-radius: 100px; background: #d1d5db; position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
+.toggle.on { background: var(--blue); }
+.toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: white; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+.toggle.on::after { transform: translateX(18px); }
+
+.save-bar { position: fixed; bottom: 70px; left: 0; right: 0; max-width: 760px; margin: 0 auto; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border-light); display: flex; gap: 10px; z-index: 5; }
+.btn-primary, .btn-secondary, .btn-danger { flex: 1; padding: 13px 16px; border-radius: 10px; font-size: 15px; font-weight: 600; text-align: center; }
+.btn-primary { background: var(--blue); color: white; }
+.btn-primary:active { background: var(--blue-dark); }
+.btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+.btn-danger { background: var(--red); color: white; }
+
+.settings-view, .export-view { padding: 16px; }
+.export-card { background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 18px; margin-bottom: 12px; }
+.export-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+.export-card p { margin: 0 0 14px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.export-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.export-btn { padding: 12px; border-radius: var(--radius-sm); font-weight: 500; font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--blue-light); color: var(--blue-dark); }
+.export-btn svg { width: 24px; height: 24px; }
+
+.settings-help { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+.settings-help a { color: var(--blue); }
+.settings-help code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+.modal { background: var(--surface); border-radius: 16px 16px 0 0; width: 100%; max-width: 760px; max-height: 90vh; overflow-y: auto; padding: 24px 20px max(24px, env(safe-area-inset-bottom)); animation: slideUp 0.2s; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal h3 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+.modal p { margin: 0 0 16px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+.modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+
+.toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--text); color: white; padding: 10px 18px; border-radius: 100px; font-size: 14px; font-weight: 500; z-index: 200; box-shadow: var(--shadow-lg); animation: toastIn 0.2s, toastOut 0.2s 2s forwards; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes toastOut { to { opacity: 0; transform: translate(-50%, 12px); } }
+
+.spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.9); z-index: 150; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.loading-overlay .spinner { width: 32px; height: 32px; }
+
+.setup-card { background: linear-gradient(135deg, #2EA2DC 0%, #1d8bc1 100%); color: white; border-radius: var(--radius); padding: 20px; margin: 16px; }
+.setup-card h3 { margin: 0 0 8px; font-size: 18px; }
+.setup-card p { margin: 0 0 14px; font-size: 14px; opacity: 0.95; line-height: 1.5; }
+.setup-card button { background: white; color: var(--blue-dark); padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; }
+
+.hidden { display: none !important; }
+.pretty-link { color: var(--blue); text-decoration: none; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="app-content"></div>
+  <nav class="tab-bar" id="tab-bar">
+    <button class="tab" data-tab="list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 12h18M3 17h12"/></svg>
+      <span>Leads</span>
+    </button>
+    <button class="tab" data-tab="export">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Export</span>
+    </button>
+    <button class="tab" data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<script>
+const BEV_STAGES = [
+  { id: 'lead_generated', label: 'Lead Generated' },
+  { id: 'contacted', label: 'Contacted by Bev Co' },
+  { id: 'tasting_scheduled', label: 'Tasting Scheduled' },
+  { id: 'tasting_done', label: 'Tasting Done' },
+  { id: 'verbal_agreement', label: 'Verbal Agreement' },
+  { id: 'active_account', label: 'Active Account' },
+  { id: 'lost', label: 'Lost / No-Go' },
+];
+const BEV_STAGE_LABEL = id => (BEV_STAGES.find(s => s.id === id) || {label: id}).label;
+
+const AMIABLE_STAGES = [
+  { id: 'not_in_pipeline', label: 'Not in Amiable pipeline' },
+  { id: 'initial_contact', label: 'Initial Contact' },
+  { id: 'cse_in_progress', label: 'CSE In Progress' },
+  { id: 'proposal_sent', label: 'Proposal Sent' },
+  { id: 'verbal_agreement', label: 'Verbal Agreement' },
+  { id: 'processing_live', label: 'Processing / Live' },
+  { id: 'lost', label: 'Lost / No-Go' },
+];
+
+const CHECKLIST_ITEMS = [
+  { id: 'initial_conversation', label: 'Initial conversation' },
+  { id: 'decision_maker_conversation', label: 'Decision-maker conversation' },
+  { id: 'genuine_interest', label: 'Genuine interest' },
+  { id: 'needs_identified', label: 'Needs identified' },
+  { id: 'samples_dropped', label: 'Samples dropped' },
+  { id: 'passed_to_sales', label: 'Passed to Bev Co Sales' },
+];
+
+const FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'open', label: 'Open' },
+  { id: 'active', label: 'Active' },
+  { id: 'amiable', label: 'Amiable too' },
+  { id: 'lost', label: 'Lost' },
+];
+
+const State = {
+  leads: [],
+  settings: {
+    sheetsUrl: '',
+    googleApiKey: '',
+    biasLat: 49.1666,
+    biasLng: -123.1336,
+    biasRadiusMeters: 60000,
+  },
+  view: 'list',
+  searchQuery: '',
+  filter: 'all',
+  syncStatus: 'idle', // idle | busy | ok | err
+  syncMessage: '',
+  _editingDraft: null,
+  _dirty: false,
+  _pendingSaves: [],
+};
+
+/* ===================== STORAGE ===================== */
+const LS_LEADS = 'bct_leads_v1';
+const LS_SETTINGS = 'bct_settings_v1';
+const LS_PENDING = 'bct_pending_v1';
+
+function loadFromLocal() {
+  try {
+    const leads = localStorage.getItem(LS_LEADS);
+    if (leads) State.leads = JSON.parse(leads);
+  } catch (e) { console.error('local leads load', e); }
+  try {
+    const s = localStorage.getItem(LS_SETTINGS);
+    if (s) State.settings = { ...State.settings, ...JSON.parse(s) };
+  } catch (e) { console.error('local settings load', e); }
+  try {
+    const p = localStorage.getItem(LS_PENDING);
+    if (p) State._pendingSaves = JSON.parse(p);
+  } catch (e) { console.error('local pending load', e); }
+}
+
+function saveLeadsLocal() {
+  try { localStorage.setItem(LS_LEADS, JSON.stringify(State.leads)); } catch (e) {}
+}
+function saveSettingsLocal() {
+  try { localStorage.setItem(LS_SETTINGS, JSON.stringify(State.settings)); } catch (e) {}
+}
+function savePendingLocal() {
+  try { localStorage.setItem(LS_PENDING, JSON.stringify(State._pendingSaves)); } catch (e) {}
+}
+
+/* ===================== SHEETS API (via Apps Script) ===================== */
+const Sheets = {
+  async ping() {
+    if (!State.settings.sheetsUrl) return { ok: false, error: 'No Sheets URL configured' };
+    try {
+      const url = State.settings.sheetsUrl + '?action=ping';
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      if (!res.ok) return { ok: false, error: 'HTTP ' + res.status };
+      const data = await res.json();
+      return data;
+    } catch (e) {
+      return { ok: false, error: (e && e.message) || String(e) };
+    }
+  },
+  async list() {
+    if (!State.settings.sheetsUrl) throw new Error('No Sheets URL configured');
+    const url = State.settings.sheetsUrl + '?action=list&t=' + Date.now();
+    const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'List failed');
+    return data.leads || [];
+  },
+  async save(lead) {
+    if (!State.settings.sheetsUrl) throw new Error('No Sheets URL configured');
+    const res = await fetch(State.settings.sheetsUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'save', lead }),
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Save failed');
+    return data;
+  },
+  async delete(id) {
+    if (!State.settings.sheetsUrl) throw new Error('No Sheets URL configured');
+    const res = await fetch(State.settings.sheetsUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'delete', id }),
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  },
+};
+
+/* ===================== SYNC ===================== */
+async function syncFromSheets({ silent = false } = {}) {
+  if (!State.settings.sheetsUrl) return;
+  setSync('busy', 'Syncing…');
+  try {
+    // Flush pending saves first
+    await flushPendingSaves();
+    const remote = await Sheets.list();
+    State.leads = remote;
+    saveLeadsLocal();
+    setSync('ok', 'Synced');
+    if (!silent) Toast.show('Synced from Google Sheets');
+    if (State.view === 'list') render();
+  } catch (e) {
+    setSync('err', e.message || 'Sync failed');
+    if (!silent) Toast.show('Sync failed: ' + (e.message || e));
+  }
+}
+
+async function flushPendingSaves() {
+  if (State._pendingSaves.length === 0) return;
+  const queue = State._pendingSaves.slice();
+  for (const item of queue) {
+    try {
+      if (item.action === 'save') await Sheets.save(item.lead);
+      else if (item.action === 'delete') await Sheets.delete(item.id);
+      State._pendingSaves = State._pendingSaves.filter(x => x !== item);
+      savePendingLocal();
+    } catch (e) {
+      console.error('Flush failed for', item, e);
+      throw e;
+    }
+  }
+}
+
+async function saveLeadEverywhere(lead) {
+  lead.updatedAt = new Date().toISOString();
+  if (!lead.createdAt) lead.createdAt = lead.updatedAt;
+  const i = State.leads.findIndex(l => l.id === lead.id);
+  if (i >= 0) State.leads[i] = lead; else State.leads.unshift(lead);
+  State.leads.sort((a,b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  saveLeadsLocal();
+
+  if (!State.settings.sheetsUrl) return;
+  setSync('busy', 'Saving…');
+  try {
+    await Sheets.save(lead);
+    setSync('ok', 'Saved');
+  } catch (e) {
+    State._pendingSaves.push({ action: 'save', lead });
+    savePendingLocal();
+    setSync('err', 'Will retry');
+  }
+}
+
+async function deleteLeadEverywhere(id) {
+  State.leads = State.leads.filter(l => l.id !== id);
+  saveLeadsLocal();
+  if (!State.settings.sheetsUrl) return;
+  setSync('busy', 'Deleting…');
+  try {
+    await Sheets.delete(id);
+    setSync('ok', 'Deleted');
+  } catch (e) {
+    State._pendingSaves.push({ action: 'delete', id });
+    savePendingLocal();
+    setSync('err', 'Will retry');
+  }
+}
+
+function setSync(status, message) {
+  State.syncStatus = status;
+  State.syncMessage = message || '';
+  const dot = document.querySelector('.sync-dot');
+  const text = document.querySelector('.sync-text');
+  if (dot) {
+    dot.classList.remove('ok', 'err', 'busy');
+    if (status === 'ok') dot.classList.add('ok');
+    else if (status === 'err') dot.classList.add('err');
+    else if (status === 'busy') dot.classList.add('busy');
+  }
+  if (text) text.textContent = message;
+}
+
+/* ===================== HELPERS ===================== */
+const uid = () => 'l_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const todayISO = () => new Date().toISOString().slice(0,10);
+const escapeHtml = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = iso => {
+  if (!iso) return '';
+  const d = new Date(iso.length === 10 ? iso + 'T00:00:00' : iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+};
+const fmtMoney = n => (Number(n) || 0).toLocaleString('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 2 });
+
+function newLead() {
+  return {
+    id: uid(), businessName: '', address: '', placeId: null, lat: null, lng: null,
+    googlePhone: '', googleWebsite: '',
+    contacts: [{ name: '', role: '', phone: '', email: '' }],
+    dateGenerated: todayISO(),
+    checklist: CHECKLIST_ITEMS.reduce((a,c) => (a[c.id] = false, a), {}),
+    workNotes: '', bevStage: 'lead_generated', amiableStage: 'not_in_pipeline',
+    accountActive: false, accountActiveDate: '', revenue: 0, commission: 0,
+    serviceNotes: '', createdAt: '', updatedAt: '',
+  };
+}
+
+function filterLeads(leads) {
+  const q = State.searchQuery.trim().toLowerCase();
+  return leads.filter(l => {
+    if (State.filter === 'open' && (l.bevStage === 'active_account' || l.bevStage === 'lost')) return false;
+    if (State.filter === 'active' && l.bevStage !== 'active_account') return false;
+    if (State.filter === 'amiable' && l.amiableStage === 'not_in_pipeline') return false;
+    if (State.filter === 'lost' && l.bevStage !== 'lost') return false;
+    if (q) {
+      const hay = [l.businessName, l.address, l.workNotes, ...(l.contacts || []).map(c => (c.name || '') + ' ' + (c.role || ''))].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+const I = {
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+  excel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>',
+  sheets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>',
+};
+
+const Toast = {
+  show(msg) {
+    const existing = document.querySelector('.toast');
+    if (existing) existing.remove();
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2400);
+  }
+};
+
+const Loading = {
+  show(text) {
+    this.hide();
+    const el = document.createElement('div');
+    el.className = 'loading-overlay';
+    el.id = 'loading-overlay';
+    el.innerHTML = `<div class="spinner"></div><div style="font-size:14px;color:var(--text-muted);">${escapeHtml(text || 'Working...')}</div>`;
+    document.body.appendChild(el);
+  },
+  hide() {
+    const el = document.getElementById('loading-overlay');
+    if (el) el.remove();
+  }
+};
+
+const Modal = {
+  confirm(title, message, onYes, yesLabel = 'Confirm', danger = false) {
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    backdrop.innerHTML = `
+      <div class="modal" onclick="event.stopPropagation()">
+        <h3>${escapeHtml(title)}</h3>
+        <p>${escapeHtml(message)}</p>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="modal-cancel">Cancel</button>
+          <button class="${danger ? 'btn-danger' : 'btn-primary'}" id="modal-yes">${escapeHtml(yesLabel)}</button>
+        </div>
+      </div>`;
+    backdrop.addEventListener('click', () => backdrop.remove());
+    document.body.appendChild(backdrop);
+    backdrop.querySelector('#modal-cancel').onclick = () => backdrop.remove();
+    backdrop.querySelector('#modal-yes').onclick = async () => {
+      backdrop.remove();
+      await onYes();
+    };
+  }
+};
+
+/* ===================== GOOGLE PLACES (Maps JS API) ===================== */
+let _gmapsPromise = null;
+function ensureGoogleMaps() {
+  if (_gmapsPromise) return _gmapsPromise;
+  if (window.google && window.google.maps && window.google.maps.places) {
+    _gmapsPromise = Promise.resolve();
+    return _gmapsPromise;
+  }
+  _gmapsPromise = new Promise((resolve, reject) => {
+    const key = State.settings.googleApiKey;
+    if (!key) { _gmapsPromise = null; return reject(new Error('No Google API key')); }
+    const cbName = '_gmInit' + Date.now();
+    window[cbName] = () => { try { delete window[cbName]; } catch(e){} resolve(); };
+    const script = document.createElement('script');
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=places&v=weekly&callback=${cbName}&loading=async`;
+    script.async = true;
+    script.defer = true;
+    script.onerror = () => { _gmapsPromise = null; reject(new Error('Failed to load Google Maps')); };
+    document.head.appendChild(script);
+    setTimeout(() => { if (_gmapsPromise) reject(new Error('Maps load timed out')); }, 12000);
+  });
+  return _gmapsPromise;
+}
+
+const Places = {
+  lastError: null,
+  async autocomplete(input) {
+    this.lastError = null;
+    if (!State.settings.googleApiKey || !input || input.length < 2) return [];
+    try {
+      await ensureGoogleMaps();
+      if (!State._sessionToken && google.maps.places.AutocompleteSessionToken) {
+        State._sessionToken = new google.maps.places.AutocompleteSessionToken();
+      }
+      if (google.maps.places.AutocompleteSuggestion && google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions) {
+        const { suggestions } = await google.maps.places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
+          input,
+          sessionToken: State._sessionToken,
+          locationBias: { center: { lat: State.settings.biasLat, lng: State.settings.biasLng }, radius: State.settings.biasRadiusMeters },
+          region: 'ca',
+          includedPrimaryTypes: ['establishment'],
+        });
+        return (suggestions || []).map(s => {
+          const p = s.placePrediction;
+          return {
+            placeId: p.placeId,
+            mainText: (p.mainText && (p.mainText.text || p.mainText.toString())) || '',
+            secondaryText: (p.secondaryText && (p.secondaryText.text || p.secondaryText.toString())) || '',
+          };
+        }).filter(r => r.placeId);
+      }
+      if (google.maps.places.AutocompleteService) {
+        const svc = new google.maps.places.AutocompleteService();
+        return await new Promise(resolve => {
+          svc.getPlacePredictions({
+            input, sessionToken: State._sessionToken,
+            locationBias: { center: { lat: State.settings.biasLat, lng: State.settings.biasLng }, radius: State.settings.biasRadiusMeters },
+            types: ['establishment'], componentRestrictions: { country: 'ca' },
+          }, (predictions, status) => {
+            if (status !== 'OK' || !predictions) { Places.lastError = 'Status: ' + status; return resolve([]); }
+            resolve(predictions.map(p => ({
+              placeId: p.place_id,
+              mainText: (p.structured_formatting && p.structured_formatting.main_text) || p.description || '',
+              secondaryText: (p.structured_formatting && p.structured_formatting.secondary_text) || '',
+            })));
+          });
+        });
+      }
+      this.lastError = 'Places library unavailable';
+      return [];
+    } catch (e) {
+      this.lastError = e.message || String(e);
+      return [];
+    }
+  },
+  async details(placeId) {
+    this.lastError = null;
+    if (!State.settings.googleApiKey || !placeId) return null;
+    try {
+      await ensureGoogleMaps();
+      if (google.maps.places.Place) {
+        const place = new google.maps.places.Place({ id: placeId, requestedLanguage: 'en' });
+        await place.fetchFields({ fields: ['displayName', 'formattedAddress', 'location', 'nationalPhoneNumber', 'internationalPhoneNumber', 'websiteURI'] });
+        if (State._sessionToken) State._sessionToken = null;
+        return {
+          id: placeId,
+          displayName: place.displayName || '',
+          formattedAddress: place.formattedAddress || '',
+          location: place.location ? { latitude: place.location.lat(), longitude: place.location.lng() } : null,
+          nationalPhoneNumber: place.nationalPhoneNumber || '',
+          websiteUri: place.websiteURI || '',
+        };
+      }
+      if (google.maps.places.PlacesService) {
+        const svc = new google.maps.places.PlacesService(document.createElement('div'));
+        return await new Promise(resolve => {
+          svc.getDetails({
+            placeId, fields: ['name', 'formatted_address', 'geometry', 'formatted_phone_number', 'website'],
+            sessionToken: State._sessionToken,
+          }, (res, status) => {
+            if (State._sessionToken) State._sessionToken = null;
+            if (status !== 'OK' || !res) { Places.lastError = 'Status: ' + status; return resolve(null); }
+            resolve({
+              id: placeId,
+              displayName: res.name || '',
+              formattedAddress: res.formatted_address || '',
+              location: res.geometry && res.geometry.location ? { latitude: res.geometry.location.lat(), longitude: res.geometry.location.lng() } : null,
+              nationalPhoneNumber: res.formatted_phone_number || '',
+              websiteUri: res.website || '',
+            });
+          });
+        });
+      }
+      return null;
+    } catch (e) {
+      this.lastError = e.message || String(e);
+      return null;
+    }
+  },
+  async test() {
+    if (!State.settings.googleApiKey) return { ok: false, error: 'No API key' };
+    try {
+      await ensureGoogleMaps();
+      const r = await this.autocomplete('coffee');
+      if (this.lastError) return { ok: false, error: this.lastError };
+      return { ok: true, count: r.length };
+    } catch (e) {
+      return { ok: false, error: e.message || String(e) };
+    }
+  },
+};
+
+/* ===================== RENDER: LIST ===================== */
+function renderList() {
+  const filtered = filterLeads(State.leads);
+  return `
+    <header class="app-header">
+      <div>
+        <div class="app-title">Bev Co Lead Tracker<span class="dot">.</span></div>
+        <div class="sync-indicator">
+          <div class="sync-dot ${State.syncStatus === 'ok' ? 'ok' : State.syncStatus === 'err' ? 'err' : State.syncStatus === 'busy' ? 'busy' : ''}"></div>
+          <span class="sync-text">${escapeHtml(State.syncMessage || (State.settings.sheetsUrl ? 'Connected' : 'Local only'))}</span>
+          ${State._pendingSaves.length > 0 ? `<span style="color:var(--amber);">· ${State._pendingSaves.length} pending</span>` : ''}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="icon-btn" onclick="syncFromSheets()" title="Refresh">${I.refresh}</button>
+        <button class="icon-btn primary" onclick="openEditor()" title="New lead">${I.plus}</button>
+      </div>
+    </header>
+    <main class="main">
+      ${!State.settings.sheetsUrl ? `
+        <div class="setup-card">
+          <h3>Set up Google Sheets sync</h3>
+          <p>Your data isn't syncing yet. Add your Apps Script URL in Settings to sync leads with Google Sheets.</p>
+          <button onclick="State.view='settings'; render();">Go to Settings →</button>
+        </div>
+      ` : ''}
+      <div class="list-header">
+        <h2>Leads</h2>
+        <span class="count">${filtered.length} of ${State.leads.length}</span>
+      </div>
+      <div class="search-bar">
+        <input type="text" class="search-input" placeholder="Search business, contact, notes…"
+          value="${escapeHtml(State.searchQuery)}"
+          oninput="State.searchQuery = this.value; rerenderListOnly();">
+      </div>
+      <div class="filter-chips">
+        ${FILTERS.map(f => `<button class="chip ${State.filter === f.id ? 'active' : ''}" onclick="State.filter='${f.id}'; render();">${f.label}</button>`).join('')}
+      </div>
+      <div class="leads-list" id="leads-list">
+        ${filtered.length === 0 ? renderEmpty() : filtered.map(renderLeadCard).join('')}
+      </div>
+    </main>
+    <button class="fab" onclick="openEditor()">${I.plus}</button>
+  `;
+}
+
+function renderEmpty() {
+  if (State.leads.length === 0) {
+    return `<div class="empty-state"><h3>No leads yet</h3><p>Tap the + button to add your first lead.</p></div>`;
+  }
+  return `<div class="empty-state"><h3>No matches</h3><p>Try clearing your search or filter.</p></div>`;
+}
+
+function renderLeadCard(l) {
+  const primary = (l.contacts && l.contacts[0]) || {};
+  const amiable = l.amiableStage && l.amiableStage !== 'not_in_pipeline';
+  return `
+    <div class="lead-card" onclick="openEditor('${l.id}')">
+      <div class="lead-card-top">
+        <div class="lead-name">${escapeHtml(l.businessName || 'Unnamed lead')}</div>
+        <span class="badge badge-stage-${l.bevStage}">${escapeHtml(BEV_STAGE_LABEL(l.bevStage))}</span>
+      </div>
+      ${l.address ? `<div class="lead-address">${escapeHtml(l.address)}</div>` : ''}
+      <div class="lead-meta">
+        ${primary.name ? `<span>${escapeHtml(primary.name)}${primary.role ? ' (' + escapeHtml(primary.role) + ')' : ''}</span><span class="sep"></span>` : ''}
+        <span>${fmtDate(l.dateGenerated)}</span>
+        ${amiable ? `<span class="sep"></span><span class="badge badge-amiable">Amiable</span>` : ''}
+      </div>
+    </div>`;
+}
+
+function rerenderListOnly() {
+  const list = document.getElementById('leads-list');
+  if (!list) return;
+  const filtered = filterLeads(State.leads);
+  list.innerHTML = filtered.length === 0 ? renderEmpty() : filtered.map(renderLeadCard).join('');
+  const count = document.querySelector('.list-header .count');
+  if (count) count.textContent = `${filtered.length} of ${State.leads.length}`;
+}
+
+/* ===================== RENDER: EDITOR ===================== */
+function renderEditor(lead) {
+  const isNew = !State.leads.find(l => l.id === lead.id);
+  const hasGoogle = !!State.settings.googleApiKey;
+
+  return `
+    <header class="detail-header">
+      <button class="back-btn" onclick="goBack()">${I.back}<span>Leads</span></button>
+      <div class="detail-header-actions">
+        ${!isNew ? `<button class="icon-btn" onclick="confirmDelete('${lead.id}')">${I.trash}</button>` : ''}
+      </div>
+    </header>
+    <main class="main">
+      <div class="detail-body">
+
+        <div class="form-section">
+          <div class="form-section-title">Business</div>
+          <div class="quick-actions">
+            ${hasGoogle ? `<button class="quick-action-btn" onclick="document.getElementById('biz-search-input').focus()">${I.search}<span>Find on Google</span></button>` : ''}
+            <button class="quick-action-btn" onclick="document.getElementById('card-scan-input').click()">${I.camera}<span>Scan card</span></button>
+            <input type="file" id="card-scan-input" accept="image/*" capture="environment" style="display:none" onchange="handleCardScan(event)">
+          </div>
+          ${!hasGoogle ? `<div class="settings-help" style="margin-bottom:12px;">Add a Google API key in Settings to enable business autocomplete.</div>` : ''}
+          <div class="field">
+            <label>Business Name</label>
+            <div class="autocomplete-wrap">
+              <input type="text" id="biz-search-input" value="${escapeHtml(lead.businessName)}"
+                placeholder="${hasGoogle ? 'Start typing — auto-fill from Google' : 'e.g. Vogue Cafe'}"
+                oninput="handleBizSearch(this.value)"
+                onchange="updateField('businessName', this.value)"
+                autocomplete="off">
+              <div id="biz-suggestions"></div>
+            </div>
+            <div id="biz-search-status" style="font-size:12px;margin-top:6px;min-height:16px;"></div>
+          </div>
+          <div class="field">
+            <label>Address</label>
+            <input type="text" value="${escapeHtml(lead.address)}" placeholder="Street, city, postal code"
+              oninput="updateField('address', this.value)">
+            ${lead.address ? `
+              <div style="margin-top:6px;display:flex;gap:12px;font-size:13px;flex-wrap:wrap;">
+                <a class="pretty-link" href="${mapsLink(lead)}" target="_blank" rel="noopener">📍 Open in Google Maps</a>
+                ${lead.googlePhone ? `<a class="pretty-link" href="tel:${escapeHtml(lead.googlePhone)}">📞 ${escapeHtml(lead.googlePhone)}</a>` : ''}
+                ${lead.googleWebsite ? `<a class="pretty-link" href="${escapeHtml(lead.googleWebsite)}" target="_blank" rel="noopener">🌐 Website</a>` : ''}
+              </div>
+            ` : ''}
+          </div>
+          <div class="field">
+            <label>Date Lead Generated</label>
+            <input type="date" value="${escapeHtml(lead.dateGenerated)}" onchange="updateField('dateGenerated', this.value)">
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Contacts</div>
+          <div>${(lead.contacts || []).map((c, i) => renderContactBlock(c, i)).join('')}</div>
+          <button class="add-btn" onclick="addContact()">${I.plus}<span>Add contact</span></button>
+        </div>
+
+        <div class="form-section checklist-section">
+          <div class="form-section-title" style="display:flex;align-items:center;gap:8px;color:var(--blue);">
+            <span>✓</span><span>Pre-Handoff Checklist</span>
+          </div>
+          <div class="checklist">
+            ${CHECKLIST_ITEMS.map(item => `
+              <div class="checklist-item ${(lead.checklist && lead.checklist[item.id]) ? 'checked' : ''}" onclick="toggleChecklist('${item.id}')">
+                <div class="checkbox">${I.check}</div>
+                <span>${item.label}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="row-sb" style="margin-bottom:12px;">
+            <div class="form-section-title" style="margin:0;">Work Notes (pre-handoff)</div>
+            <button class="dictate-inline" id="dictate-work" onclick="toggleDictation('work-notes', 'dictate-work')">${I.mic}<span>Dictate</span></button>
+          </div>
+          <textarea id="work-notes" placeholder="What you did, what they said, samples dropped, follow-up notes…" style="width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);min-height:80px;resize:vertical;font-family:inherit;font-size:16px;"
+            oninput="updateField('workNotes', this.value)">${escapeHtml(lead.workNotes)}</textarea>
+          <div class="settings-help">Tip: You can also tap the microphone on your iOS keyboard.</div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Pipeline Status</div>
+          <div class="field">
+            <label>Bev Co Stage</label>
+            <select onchange="updateField('bevStage', this.value)">
+              ${BEV_STAGES.map(s => `<option value="${s.id}" ${lead.bevStage === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Amiable Pipeline Status</label>
+            <select onchange="updateField('amiableStage', this.value)">
+              ${AMIABLE_STAGES.map(s => `<option value="${s.id}" ${lead.amiableStage === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Account &amp; Revenue (Bev Co)</div>
+          <div class="toggle-row" style="margin-bottom:8px;">
+            <span style="font-size:14px;">Account is active</span>
+            <div class="toggle ${lead.accountActive ? 'on' : ''}" onclick="toggleAccountActive()"></div>
+          </div>
+          ${lead.accountActive ? `
+            <div class="field">
+              <label>Date Account Became Active</label>
+              <input type="date" value="${escapeHtml(lead.accountActiveDate || todayISO())}" onchange="updateField('accountActiveDate', this.value)">
+            </div>
+          ` : ''}
+          <div class="field-row">
+            <div class="field">
+              <label>Revenue Generated (CAD)</label>
+              <input type="number" inputmode="decimal" min="0" step="0.01" value="${lead.revenue || ''}" placeholder="0.00"
+                oninput="updateField('revenue', parseFloat(this.value) || 0)">
+            </div>
+            <div class="field">
+              <label>Your Commission (CAD)</label>
+              <input type="number" inputmode="decimal" min="0" step="0.01" value="${lead.commission || ''}" placeholder="0.00"
+                oninput="updateField('commission', parseFloat(this.value) || 0)">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="row-sb" style="margin-bottom:12px;">
+            <div class="form-section-title" style="margin:0;">Ways I'm Serving Them</div>
+            <button class="dictate-inline" id="dictate-service" onclick="toggleDictation('service-notes', 'dictate-service')">${I.mic}<span>Dictate</span></button>
+          </div>
+          <textarea id="service-notes" placeholder="Beyond the sale: prayer, intros, advice, encouragement…" style="width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);min-height:80px;resize:vertical;font-family:inherit;font-size:16px;"
+            oninput="updateField('serviceNotes', this.value)">${escapeHtml(lead.serviceNotes)}</textarea>
+        </div>
+
+        <div style="padding: 4px 4px 80px; font-size: 12px; color: var(--text-light);">
+          ${lead.createdAt ? `Created ${fmtDate(lead.createdAt)} · ` : ''}${lead.updatedAt ? 'Updated ' + fmtDate(lead.updatedAt) : ''}
+        </div>
+      </div>
+    </main>
+    <div class="save-bar">
+      <button class="btn-secondary" onclick="goBack()">Cancel</button>
+      <button class="btn-primary" onclick="saveAndExit()">Save</button>
+    </div>
+  `;
+}
+
+function renderContactBlock(c, i) {
+  return `
+    <div class="contact-block">
+      <div class="contact-block-header">
+        <span class="contact-block-title">Contact ${i + 1}</span>
+        ${i > 0 ? `<button class="remove-btn" onclick="removeContact(${i})">Remove</button>` : ''}
+      </div>
+      <input type="text" value="${escapeHtml(c.name || '')}" placeholder="Full name"
+        style="width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);margin-bottom:10px;"
+        oninput="updateContact(${i}, 'name', this.value)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <input type="text" value="${escapeHtml(c.role || '')}" placeholder="Role"
+          style="padding:11px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);"
+          oninput="updateContact(${i}, 'role', this.value)">
+        <input type="tel" value="${escapeHtml(c.phone || '')}" placeholder="Phone"
+          style="padding:11px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);"
+          oninput="updateContact(${i}, 'phone', this.value)">
+      </div>
+      <input type="email" value="${escapeHtml(c.email || '')}" placeholder="Email"
+        style="width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);"
+        oninput="updateContact(${i}, 'email', this.value)">
+    </div>`;
+}
+
+/* ===================== RENDER: EXPORT ===================== */
+function renderExportView() {
+  const sheetsLink = State.settings.sheetsUrl ? deriveSheetUrl() : null;
+  return `
+    <header class="app-header">
+      <div class="app-title">Export<span class="dot">.</span></div>
+    </header>
+    <main class="main">
+      <div class="export-view">
+        ${sheetsLink ? `
+          <div class="export-card">
+            <h3>Open in Google Sheets</h3>
+            <p>Your live data is in Google Sheets. Open it to share with Stu &amp; Eli (give them view access), or to copy/paste anywhere you need.</p>
+            <a href="${sheetsLink}" target="_blank" rel="noopener" class="export-btn" style="display:flex;text-decoration:none;justify-content:center;">${I.sheets}<span>Open Google Sheet</span></a>
+          </div>
+        ` : ''}
+        <div class="export-card">
+          <h3>For Stu &amp; Eli @ Bev Co</h3>
+          <p>Bev Co-relevant fields only — business, address, contacts, stage, work done, revenue.</p>
+          <div class="export-btn-row">
+            <button class="export-btn" onclick="exportBevCoExcel()">${I.excel}<span>Excel</span></button>
+            <button class="export-btn" onclick="exportBevCoPdf()">${I.pdf}<span>PDF</span></button>
+          </div>
+        </div>
+        <div class="export-card">
+          <h3>Full export</h3>
+          <p>Everything including Amiable status, service notes, commission.</p>
+          <div class="export-btn-row">
+            <button class="export-btn" onclick="exportFullExcel()">${I.excel}<span>Excel</span></button>
+            <button class="export-btn" onclick="exportFullPdf()">${I.pdf}<span>PDF</span></button>
+          </div>
+        </div>
+        <div class="export-card">
+          <h3>Stats</h3>
+          <p style="margin-bottom:0;">${State.leads.length} leads · ${State.leads.filter(l => l.accountActive).length} active · ${fmtMoney(State.leads.reduce((s,l) => s + (Number(l.revenue) || 0), 0))} revenue · ${fmtMoney(State.leads.reduce((s,l) => s + (Number(l.commission) || 0), 0))} commission</p>
+        </div>
+      </div>
+    </main>
+  `;
+}
+
+function deriveSheetUrl() {
+  // We can't derive the sheet URL from the script URL reliably, so let user paste it
+  return State.settings.sheetUrl || null;
+}
+
+/* ===================== RENDER: SETTINGS ===================== */
+function renderSettings() {
+  const s = State.settings;
+  return `
+    <header class="app-header">
+      <div class="app-title">Settings<span class="dot">.</span></div>
+    </header>
+    <main class="main">
+      <div class="settings-view">
+
+        <div class="form-section">
+          <div class="form-section-title">Google Sheets Sync</div>
+          <div class="field">
+            <label>Apps Script Web App URL</label>
+            <input type="url" value="${escapeHtml(s.sheetsUrl)}" placeholder="https://script.google.com/macros/s/.../exec"
+              oninput="State.settings.sheetsUrl = this.value.trim(); saveSettingsLocal();">
+          </div>
+          <button class="btn-primary" style="width:auto;padding:10px 16px;font-size:13px;border-radius:8px;" onclick="testSheetsConnection()">Test connection</button>
+          <div id="sheets-test-result" style="margin-top:10px;font-size:13px;"></div>
+          <div class="settings-help" style="margin-top:12px;">Setup instructions below. This is the URL you get when you deploy your Apps Script as a web app.</div>
+          <div class="field" style="margin-top:14px;">
+            <label>Google Sheet URL (optional, for "Open Sheet" button)</label>
+            <input type="url" value="${escapeHtml(s.sheetUrl || '')}" placeholder="https://docs.google.com/spreadsheets/d/..."
+              oninput="State.settings.sheetUrl = this.value.trim(); saveSettingsLocal();">
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Google Places API (optional)</div>
+          <div class="field">
+            <label>API Key (for business autocomplete)</label>
+            <input type="password" value="${escapeHtml(s.googleApiKey)}" placeholder="AIza..."
+              oninput="State.settings.googleApiKey = this.value; _gmapsPromise = null; saveSettingsLocal();">
+          </div>
+          <button class="btn-primary" style="width:auto;padding:10px 16px;font-size:13px;border-radius:8px;" onclick="testGoogleKey()">Test connection</button>
+          <div id="api-test-result" style="margin-top:10px;font-size:13px;"></div>
+          <div class="settings-help" style="margin-top:12px;">
+            Enable in Google Cloud: <b>Maps JavaScript API</b>, <b>Places API (New)</b>, and <b>Places API</b>.
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">Search Area</div>
+          <div class="field-row">
+            <div class="field">
+              <label>Latitude</label>
+              <input type="number" step="0.0001" value="${s.biasLat}"
+                onchange="State.settings.biasLat = parseFloat(this.value) || 49.1666; saveSettingsLocal();">
+            </div>
+            <div class="field">
+              <label>Longitude</label>
+              <input type="number" step="0.0001" value="${s.biasLng}"
+                onchange="State.settings.biasLng = parseFloat(this.value) || -123.1336; saveSettingsLocal();">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">About</div>
+          <p style="font-size:13px;color:var(--text-muted);margin:0;line-height:1.6;">
+            Bev Co Lead Tracker · v2.0 (Sheets edition)<br>
+            ${State.leads.length} leads · ${State._pendingSaves.length} pending sync<br>
+            <button onclick="syncFromSheets()" style="color:var(--blue);font-weight:500;margin-top:8px;">Force sync from Sheets →</button>
+          </p>
+        </div>
+      </div>
+    </main>
+  `;
+}
+
+/* ===================== MAIN RENDER ===================== */
+function render() {
+  const content = document.getElementById('app-content');
+  if (State.view === 'editor') {
+    if (!State._editingDraft) { State.view = 'list'; return render(); }
+    content.innerHTML = renderEditor(State._editingDraft);
+  } else if (State.view === 'export') {
+    content.innerHTML = renderExportView();
+  } else if (State.view === 'settings') {
+    content.innerHTML = renderSettings();
+  } else {
+    content.innerHTML = renderList();
+  }
+  updateTabs();
+  window.scrollTo(0, 0);
+}
+
+function updateTabs() {
+  document.querySelectorAll('.tab').forEach(t => {
+    const tab = t.dataset.tab;
+    const active = (tab === 'list' && (State.view === 'list' || State.view === 'editor')) || tab === State.view;
+    t.classList.toggle('active', active);
+  });
+}
+
+/* ===================== EDITOR HANDLERS ===================== */
+function openEditor(id) {
+  if (id) {
+    const existing = State.leads.find(l => l.id === id);
+    if (existing) {
+      State._editingDraft = JSON.parse(JSON.stringify(existing));
+      if (!State._editingDraft.checklist || typeof State._editingDraft.checklist !== 'object') {
+        State._editingDraft.checklist = CHECKLIST_ITEMS.reduce((a,c) => (a[c.id] = false, a), {});
+      }
+      if (!Array.isArray(State._editingDraft.contacts) || State._editingDraft.contacts.length === 0) {
+        State._editingDraft.contacts = [{ name: '', role: '', phone: '', email: '' }];
+      }
+    } else {
+      State._editingDraft = newLead();
+    }
+  } else {
+    State._editingDraft = newLead();
+  }
+  State._dirty = false;
+  State.view = 'editor';
+  render();
+}
+
+function getCurrentLead() { return State._editingDraft; }
+
+function updateField(field, value) {
+  const lead = getCurrentLead();
+  if (!lead) return;
+  lead[field] = value;
+  State._dirty = true;
+}
+
+function toggleAccountActive() {
+  const lead = getCurrentLead();
+  if (!lead) return;
+  lead.accountActive = !lead.accountActive;
+  if (lead.accountActive && !lead.accountActiveDate) lead.accountActiveDate = todayISO();
+  if (lead.accountActive && lead.bevStage !== 'active_account') lead.bevStage = 'active_account';
+  State._dirty = true;
+  render();
+}
+
+function toggleChecklist(itemId) {
+  const lead = getCurrentLead();
+  if (!lead) return;
+  if (!lead.checklist) lead.checklist = {};
+  lead.checklist[itemId] = !lead.checklist[itemId];
+  State._dirty = true;
+  render();
+}
+
+function addContact() {
+  const lead = getCurrentLead();
+  if (!lead) return;
+  lead.contacts = lead.contacts || [];
+  lead.contacts.push({ name: '', role: '', phone: '', email: '' });
+  State._dirty = true;
+  render();
+}
+
+function removeContact(i) {
+  const lead = getCurrentLead();
+  if (!lead) return;
+  lead.contacts.splice(i, 1);
+  State._dirty = true;
+  render();
+}
+
+function updateContact(i, field, value) {
+  const lead = getCurrentLead();
+  if (!lead || !lead.contacts || !lead.contacts[i]) return;
+  lead.contacts[i][field] = value;
+  State._dirty = true;
+}
+
+async function saveAndExit() {
+  const lead = getCurrentLead();
+  if (!lead) return goBack();
+  Loading.show('Saving…');
+  await saveLeadEverywhere(lead);
+  Loading.hide();
+  State._editingDraft = null;
+  State._dirty = false;
+  State.view = 'list';
+  Toast.show('Saved');
+  render();
+}
+
+function goBack() {
+  if (State._dirty) {
+    Modal.confirm('Discard changes?', 'You have unsaved changes.', () => {
+      State._editingDraft = null;
+      State._dirty = false;
+      State.view = 'list';
+      render();
+    }, 'Discard', true);
+    return;
+  }
+  State._editingDraft = null;
+  State.view = 'list';
+  render();
+}
+
+function confirmDelete(id) {
+  Modal.confirm('Delete lead?', 'This cannot be undone.', async () => {
+    Loading.show('Deleting…');
+    await deleteLeadEverywhere(id);
+    Loading.hide();
+    State._editingDraft = null;
+    State._dirty = false;
+    State.view = 'list';
+    Toast.show('Deleted');
+    render();
+  }, 'Delete', true);
+}
+
+/* ===================== GOOGLE PLACES SEARCH ===================== */
+let bizSearchTimer = null;
+const _suggestionCache = {};
+
+function handleBizSearch(value) {
+  const lead = getCurrentLead();
+  if (lead) { lead.businessName = value; State._dirty = true; }
+  const box = document.getElementById('biz-suggestions');
+  const status = document.getElementById('biz-search-status');
+  if (!box) return;
+  clearTimeout(bizSearchTimer);
+  if (!value || value.length < 2) { box.innerHTML = ''; if (status) status.textContent = ''; return; }
+  if (!State.settings.googleApiKey) {
+    box.innerHTML = '';
+    if (status) status.innerHTML = '<span style="color:var(--text-light);">Add a Google API key in Settings for autocomplete.</span>';
+    return;
+  }
+  if (status) status.innerHTML = '<span class="spinner" style="vertical-align:middle;width:12px;height:12px;border-width:1.5px;"></span> <span style="color:var(--text-muted);">Searching…</span>';
+  bizSearchTimer = setTimeout(async () => {
+    const results = await Places.autocomplete(value);
+    if (Places.lastError) {
+      box.innerHTML = '';
+      if (status) status.innerHTML = `<span style="color:var(--red);">⚠ ${escapeHtml(Places.lastError)}</span>`;
+      return;
+    }
+    if (status) status.textContent = '';
+    if (results.length === 0) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="autocomplete-list">` + results.slice(0, 6).map(r => {
+      _suggestionCache[r.placeId] = { mainText: r.mainText, secondaryText: r.secondaryText };
+      return `<div class="autocomplete-item" data-place-id="${escapeHtml(r.placeId)}">
+        <div class="autocomplete-main">${escapeHtml(r.mainText)}</div>
+        <div class="autocomplete-secondary">${escapeHtml(r.secondaryText)}</div>
+      </div>`;
+    }).join('') + `</div>`;
+    box.querySelectorAll('.autocomplete-item').forEach(item => {
+      item.addEventListener('click', () => pickPlace(item.dataset.placeId));
+    });
+  }, 280);
+}
+
+async function pickPlace(placeId) {
+  const lead = getCurrentLead();
+  if (!lead) return;
+  const cached = _suggestionCache[placeId] || {};
+  const box = document.getElementById('biz-suggestions');
+  if (box) box.innerHTML = '';
+  Loading.show('Fetching details…');
+  const details = await Places.details(placeId);
+  Loading.hide();
+  if (!details) {
+    lead.businessName = cached.mainText || lead.businessName;
+    lead.address = cached.secondaryText || lead.address;
+    State._dirty = true;
+    render();
+    Toast.show('Details unavailable');
+    return;
+  }
+  lead.placeId = details.id || placeId;
+  lead.businessName = details.displayName || cached.mainText || lead.businessName;
+  lead.address = details.formattedAddress || cached.secondaryText || '';
+  if (details.location) { lead.lat = details.location.latitude; lead.lng = details.location.longitude; }
+  lead.googlePhone = details.nationalPhoneNumber || '';
+  lead.googleWebsite = details.websiteUri || '';
+  State._dirty = true;
+  Toast.show('Auto-filled from Google');
+  render();
+}
+
+function mapsLink(lead) {
+  if (lead.lat && lead.lng) {
+    return `https://www.google.com/maps/search/?api=1&query=${lead.lat},${lead.lng}${lead.placeId ? '&query_place_id=' + lead.placeId : ''}`;
+  }
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lead.address || lead.businessName || '')}`;
+}
+
+async function testGoogleKey() {
+  const result = document.getElementById('api-test-result');
+  if (!result) return;
+  if (!State.settings.googleApiKey) { result.innerHTML = '<span style="color:var(--red);">⚠ Enter an API key first.</span>'; return; }
+  result.innerHTML = '<span class="spinner" style="vertical-align:middle;width:14px;height:14px;border-width:2px;"></span> Testing…';
+  _gmapsPromise = null;
+  const r = await Places.test();
+  if (r.ok) result.innerHTML = `<span style="color:var(--green);font-weight:600;">✓ Works!</span> Got ${r.count} suggestion${r.count === 1 ? '' : 's'}.`;
+  else result.innerHTML = `<span style="color:var(--red);font-weight:600;">⚠ ${escapeHtml(r.error)}</span>`;
+}
+
+async function testSheetsConnection() {
+  const result = document.getElementById('sheets-test-result');
+  if (!result) return;
+  if (!State.settings.sheetsUrl) { result.innerHTML = '<span style="color:var(--red);">⚠ Enter the URL first.</span>'; return; }
+  result.innerHTML = '<span class="spinner" style="vertical-align:middle;width:14px;height:14px;border-width:2px;"></span> Testing…';
+  const r = await Sheets.ping();
+  if (r.ok) {
+    result.innerHTML = `<span style="color:var(--green);font-weight:600;">✓ Connected!</span> ${escapeHtml(r.message || '')}`;
+    // Auto-sync on first successful connect
+    setTimeout(() => syncFromSheets(), 500);
+  } else {
+    let hint = '';
+    const err = (r.error || '').toLowerCase();
+    if (err.includes('http 401') || err.includes('403')) hint = '<br><b>Fix:</b> When deploying, set "Who has access" to <b>Anyone</b>.';
+    else if (err.includes('http 404')) hint = '<br><b>Fix:</b> Double-check the URL is the deployed web app URL ending in <code>/exec</code>.';
+    else if (err.includes('cors') || err.includes('fetch')) hint = '<br><b>Fix:</b> Re-deploy the script as a new deployment and use the new URL.';
+    result.innerHTML = `<span style="color:var(--red);font-weight:600;">⚠ ${escapeHtml(r.error)}</span>${hint}`;
+  }
+}
+
+/* ===================== DICTATION ===================== */
+let activeRecognition = null;
+function toggleDictation(textareaId, btnId) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { Toast.show('In-app dictation unavailable. Use iOS keyboard mic.'); return; }
+  if (activeRecognition) { try { activeRecognition.stop(); } catch (e) {} return; }
+  const ta = document.getElementById(textareaId);
+  const btn = document.getElementById(btnId);
+  if (!ta || !btn) return;
+  const recognition = new SR();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-CA';
+  let finalTranscript = ta.value;
+  if (finalTranscript && !finalTranscript.endsWith(' ') && !finalTranscript.endsWith('\n')) finalTranscript += ' ';
+  recognition.onresult = (e) => {
+    let interim = '';
+    let finals = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const txt = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finals += txt + ' '; else interim += txt;
+    }
+    finalTranscript += finals;
+    ta.value = finalTranscript + interim;
+    ta.dispatchEvent(new Event('input'));
+  };
+  recognition.onerror = (e) => { Toast.show('Dictation: ' + (e.error || 'error')); };
+  recognition.onend = () => {
+    btn.classList.remove('recording');
+    activeRecognition = null;
+    const lead = getCurrentLead();
+    if (lead && textareaId === 'work-notes') lead.workNotes = ta.value;
+    if (lead && textareaId === 'service-notes') lead.serviceNotes = ta.value;
+    State._dirty = true;
+  };
+  recognition.start();
+  btn.classList.add('recording');
+  activeRecognition = recognition;
+}
+
+/* ===================== OCR ===================== */
+async function loadTesseract() {
+  if (window.Tesseract) return window.Tesseract;
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js';
+    s.onload = () => resolve(window.Tesseract);
+    s.onerror = () => reject(new Error('Failed to load OCR'));
+    document.head.appendChild(s);
+  });
+}
+
+async function handleCardScan(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  Loading.show('Loading OCR…');
+  try {
+    const Tesseract = await loadTesseract();
+    Loading.show('Reading card…');
+    const { data } = await Tesseract.recognize(file, 'eng', {});
+    Loading.hide();
+    applyOcrResults((data && data.text) || '');
+  } catch (e) {
+    Loading.hide();
+    Toast.show('Scan failed.');
+  }
+}
+
+function applyOcrResults(text) {
+  const lead = getCurrentLead();
+  if (!lead) return;
+  const lines = text.split(/\n/).map(l => l.trim()).filter(Boolean);
+  const phoneRegex = /(\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}/;
+  const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+  const urlRegex = /\b(?:https?:\/\/)?[\w.-]+\.[a-z]{2,}(?:\/\S*)?\b/i;
+  let phone = '', email = '', web = '';
+  const otherLines = [];
+  for (const line of lines) {
+    const pm = line.match(phoneRegex);
+    const em = line.match(emailRegex);
+    const um = line.match(urlRegex);
+    if (em && !email) email = em[0];
+    else if (pm && !phone) phone = pm[0];
+    else if (um && !web && !line.includes('@')) web = um[0];
+    else otherLines.push(line);
+  }
+  const guessName = otherLines[0] || '';
+  const guessCompany = otherLines.find(l => /(inc|llc|ltd|co\.?|company|cafe|restaurant|shop|bakery|spa|salon|barber)/i.test(l)) || '';
+  lead.contacts = lead.contacts || [];
+  if (!lead.contacts[0]) lead.contacts[0] = { name: '', role: '', phone: '', email: '' };
+  if (!lead.contacts[0].name && guessName) lead.contacts[0].name = guessName;
+  if (!lead.contacts[0].phone && phone) lead.contacts[0].phone = phone;
+  if (!lead.contacts[0].email && email) lead.contacts[0].email = email;
+  if (!lead.businessName && guessCompany) lead.businessName = guessCompany;
+  if (!lead.googleWebsite && web) lead.googleWebsite = web.startsWith('http') ? web : 'https://' + web;
+  lead.workNotes = (lead.workNotes || '') + `\n\n[Scanned ${fmtDate(todayISO())}]:\n${text.trim()}`;
+  State._dirty = true;
+  Toast.show('Scanned — review the fields');
+  render();
+}
+
+/* ===================== EXPORTS ===================== */
+function bevcoRow(l) {
+  const c = (l.contacts && l.contacts[0]) || {};
+  const completed = CHECKLIST_ITEMS.filter(i => l.checklist && l.checklist[i.id]).map(i => i.label).join('; ');
+  return {
+    'Business Name': l.businessName || '', 'Address': l.address || '',
+    'Contact': c.name || '', 'Role': c.role || '', 'Phone': c.phone || l.googlePhone || '', 'Email': c.email || '',
+    'Date Generated': l.dateGenerated || '', 'Pre-Handoff Work': completed,
+    'Work Notes': l.workNotes || '', 'Bev Co Stage': BEV_STAGE_LABEL(l.bevStage),
+    'Account Active': l.accountActive ? 'Yes' : 'No', 'Date Active': l.accountActiveDate || '',
+    'Revenue (CAD)': Number(l.revenue) || 0,
+  };
+}
+function fullRow(l) {
+  const base = bevcoRow(l);
+  base['Commission (CAD)'] = Number(l.commission) || 0;
+  base['Amiable Stage'] = (AMIABLE_STAGES.find(s => s.id === l.amiableStage) || {label: l.amiableStage}).label;
+  base['Service Notes'] = l.serviceNotes || '';
+  base['Last Updated'] = l.updatedAt ? fmtDate(l.updatedAt) : '';
+  return base;
+}
+const dateStamp = () => new Date().toISOString().slice(0,10);
+function exportBevCoExcel() { exportExcel(State.leads.map(bevcoRow), `BevCo_Leads_${dateStamp()}.xlsx`, 'Bev Co Leads'); }
+function exportFullExcel() { exportExcel(State.leads.map(fullRow), `Leads_Full_${dateStamp()}.xlsx`, 'Leads'); }
+function exportExcel(rows, filename, sheetName) {
+  if (!rows.length) return Toast.show('No leads');
+  try {
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const cols = Object.keys(rows[0]);
+    ws['!cols'] = cols.map(c => ({ wch: Math.min(Math.max(c.length + 2, 12), 50) }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    XLSX.writeFile(wb, filename);
+    Toast.show('Excel saved');
+  } catch (e) { Toast.show('Export failed'); }
+}
+function exportBevCoPdf() { exportPdf(State.leads.map(bevcoRow), `BevCo_Leads_${dateStamp()}.pdf`, 'Bev Co — Leads'); }
+function exportFullPdf() { exportPdf(State.leads.map(fullRow), `Leads_Full_${dateStamp()}.pdf`, 'Lead Tracker'); }
+function exportPdf(rows, filename, title) {
+  if (!rows.length) return Toast.show('No leads');
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'letter' });
+    doc.setFontSize(16); doc.setTextColor(46, 162, 220);
+    doc.text(title, 40, 40);
+    doc.setFontSize(9); doc.setTextColor(120);
+    doc.text(`${new Date().toLocaleString('en-CA')} · ${rows.length} leads`, 40, 56);
+    const cols = Object.keys(rows[0]);
+    doc.autoTable({
+      head: [cols],
+      body: rows.map(r => cols.map(c => typeof r[c] === 'number' && /Revenue|Commission/i.test(c) ? fmtMoney(r[c]) : String(r[c] ?? ''))),
+      startY: 70,
+      styles: { fontSize: 7, cellPadding: 3, overflow: 'linebreak' },
+      headStyles: { fillColor: [46, 162, 220], textColor: 255 },
+      margin: { left: 40, right: 40 },
+    });
+    doc.save(filename);
+    Toast.show('PDF saved');
+  } catch (e) { Toast.show('PDF failed'); }
+}
+
+/* ===================== TABS ===================== */
+function setupTabs() {
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      const tab = t.dataset.tab;
+      if (State.view === 'editor' && State._dirty) {
+        Modal.confirm('Discard changes?', 'Leaving will discard unsaved edits.', () => {
+          State._editingDraft = null;
+          State._dirty = false;
+          State.view = tab === 'list' ? 'list' : tab;
+          render();
+        }, 'Discard', true);
+        return;
+      }
+      State.view = tab === 'list' ? 'list' : tab;
+      render();
+    });
+  });
+}
+
+/* ===================== INIT ===================== */
+async function init() {
+  setupTabs();
+  loadFromLocal();
+  setSync(State.settings.sheetsUrl ? 'idle' : 'idle', State.settings.sheetsUrl ? 'Connected' : 'Local only');
+  render();
+  if (State.settings.sheetsUrl) {
+    syncFromSheets({ silent: true });
+  }
+}
+document.addEventListener('DOMContentLoaded', init);
+if (document.readyState !== 'loading') init();
+</script>
+</body>
+</html>
